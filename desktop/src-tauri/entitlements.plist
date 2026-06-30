@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hardened-runtime entitlements for the Cloak desktop bundle. See
+  ADR-0005 for the codesigning chain that consumes this file.
+
+  Why each flag:
+
+    com.apple.security.cs.allow-jit
+    com.apple.security.cs.allow-unsigned-executable-memory
+      Tauri/wry uses WKWebView which JIT-compiles JavaScript. Without
+      these, the renderer crashes under hardened runtime.
+
+    com.apple.security.cs.disable-library-validation
+      The Python sidecar binary bundled in resources/sidecar is signed
+      with our Developer ID but loads dynamic libraries (cryptography,
+      pymupdf C extensions) that are not part of the Cloak codesigning
+      identity. Disabling library validation lets those load. We do
+      NOT enable allow-dyld-environment-variables — DYLD_* injection
+      remains blocked.
+
+    com.apple.security.network.client
+      The Tauri shell speaks HTTP to http://127.0.0.1:{port} — its
+      own sidecar. macOS hardened runtime considers loopback a network
+      call and gates it on this entitlement. Trust-boundary invariant
+      (ADR-0001) is enforced at the application layer; the OS
+      entitlement is too coarse to encode "localhost only".
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+</dict>
+</plist>

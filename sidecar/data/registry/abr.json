@@ -1,0 +1,31 @@
+{
+  "name": "abr",
+  "full_name": "Australian Business Register Bulk Extract",
+  "source_url": "https://data.gov.au/data/dataset/abn-bulk-extract",
+  "licence": "Creative Commons Attribution 3.0 Australia",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/au/",
+  "attribution_required": "Source: Australian Business Register (ABR), Australian Taxation Office — CC BY 3.0 AU.",
+  "cadence": "weekly",
+  "version_observed": "ABR_2026-04-22",
+  "version_observed_notes": "Derived from the ExtractTime element inside the first XML member (20260422_Public01.xml ExtractTime=2026-04-22T12:34:49).",
+  "sha256_of_source_zip_split_1_10": "ff7aebef04c612cb087e9b632b504d426e1b80d470da8c693be83d43efa9d869",
+  "sha256_of_source_zip_split_11_20": "0b39d557f8855b2101ca9e933aae0e2a18923b43a31bd6f742af699782b21d87",
+  "sha256_of_source_xsd": "e19f5f991fdc3498e71faaf9f88574cab5d1d7d3cc23015c324e2f75ca45c670",
+  "raw_size_bytes_approx": 978472518,
+  "raw_size_bytes_notes": "Size of the two downloaded split ZIPs combined; uncompressed XML expands to ~12 GB across 20 files of ~620 MB each.",
+  "compiled_index_size_bytes_target": 200000000,
+  "compiled_index_size_bytes_observed": 1028907008,
+  "compiled_index_size_notes": "Observed: 20,126,185 ABNs + 4,022,148 ACNs = 981 MB. Exceeds the 200 MB pre-ingest target by ~5x because SQLite TEXT primary-key rows cost ~40 bytes each with B-tree overhead; every row counts when there are 20M+ of them. Acceptable on the 8 GB VPS and on local dev. Phase 9 option for downscale: store as INTEGER (halves row cost) or swap to a bloom filter if RAM budget tightens.",
+  "compiled_index_path_env_var": "ABR_INDEX_PATH",
+  "build_script": "sidecar/scripts/build_abr_index.py",
+  "build_script_notes": "Streams every XML inside the split ZIPs via iterparse, extracting only ABN and ASICNumber (ACN). No entity names, addresses, or trading details retained — the compiled index answers exactly 'has this identifier ever been issued?' and nothing more.",
+  "consumers": [
+    "sidecar/app/services/entity_generators/au_id.py"
+  ],
+  "consumers_notes": "au_id.py will consume ABR_INDEX_PATH in Phase 9 as a rejection index: a checksum-valid synthetic ABN/ACN that matches a registered identifier must be re-rolled.",
+  "policy_dependencies": [
+    "PC-2 ABN/ACN not-in-register cross-check (Phase 9)"
+  ],
+  "last_verified_utc": "2026-04-24T00:00:00Z",
+  "notes": "Phase 8 ships ABN/ACN as checksum-valid without this cross-check (safe on validity alone). Phase 9 adds the not-in-register membership test so a synthetic ABN cannot coincide with an ABN that has ever been issued. Only the ABN column is retained — no entity names or addresses — so the compiled index itself carries no identifying information beyond the fact of registration."
+}

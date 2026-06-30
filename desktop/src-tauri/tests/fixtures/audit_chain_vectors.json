@@ -1,0 +1,76 @@
+{
+  "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+  "records": [
+    {
+      "payload": {
+        "event_id": "evt-0001-aaaa-bbbb-cccc",
+        "session_id": "sess-001",
+        "user_id": "demo",
+        "entity_type": "PERSON",
+        "entity_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "match_context": "redacted",
+        "severity": "high",
+        "created_at": "2026-05-11T00:00:00+00:00"
+      },
+      "expected_chain_hash": "6ec62ee14cd0ebe0950c113b41be70cd00105030a569e40a6491c8f25b3445df",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "payload": {
+        "event_id": "evt-0002-aaaa-bbbb-cccc",
+        "session_id": "sess-001",
+        "user_id": "demo",
+        "entity_type": "TFN",
+        "entity_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "match_context": "redacted",
+        "severity": "critical",
+        "created_at": "2026-05-11T00:00:01+00:00"
+      },
+      "expected_chain_hash": "6cac0b8b28a82978bd2e87a4e783cef147e04b66cbae31c9633c372927de878f",
+      "prev_hash": "6ec62ee14cd0ebe0950c113b41be70cd00105030a569e40a6491c8f25b3445df"
+    },
+    {
+      "payload": {
+        "event_id": "evt-0003-aaaa-bbbb-cccc",
+        "session_id": "sess-001",
+        "user_id": "demo",
+        "entity_type": "ORG",
+        "entity_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "match_context": "redacted",
+        "severity": "medium",
+        "created_at": "2026-05-11T00:00:02+00:00"
+      },
+      "expected_chain_hash": "ce76f9990e0b157ffb1b099b007309e966d54cee4aaa3e62fde5c4c1d514004c",
+      "prev_hash": "6cac0b8b28a82978bd2e87a4e783cef147e04b66cbae31c9633c372927de878f"
+    },
+    {
+      "payload": {
+        "event_id": "evt-0004-aaaa-bbbb-cccc",
+        "session_id": "sess-002",
+        "user_id": "analyst",
+        "entity_type": "PHONE",
+        "entity_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "match_context": "redacted",
+        "severity": "low",
+        "created_at": "2026-05-11T00:00:03+00:00"
+      },
+      "expected_chain_hash": "81bbbd661ba415baaa09ad784630616876a4069fa812ee90b5f2bc6144e15077",
+      "prev_hash": "ce76f9990e0b157ffb1b099b007309e966d54cee4aaa3e62fde5c4c1d514004c"
+    },
+    {
+      "payload": {
+        "event_id": "evt-0005-aaaa-bbbb-cccc",
+        "session_id": "sess-003",
+        "user_id": "demo",
+        "entity_type": "EMAIL",
+        "entity_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "match_context": "redacted",
+        "severity": "medium",
+        "created_at": "2026-05-11T00:00:04+00:00"
+      },
+      "expected_chain_hash": "dfa0531280b1018dd16c7ca8a1d170e7be71de94c77faa645917f29761be847a",
+      "prev_hash": "81bbbd661ba415baaa09ad784630616876a4069fa812ee90b5f2bc6144e15077"
+    }
+  ],
+  "final_hash": "dfa0531280b1018dd16c7ca8a1d170e7be71de94c77faa645917f29761be847a"
+}

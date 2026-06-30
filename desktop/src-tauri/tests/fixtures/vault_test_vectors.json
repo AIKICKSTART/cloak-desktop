@@ -1,0 +1,42 @@
+[
+  {
+    "name": "empty",
+    "mapping": {},
+    "session_id": "session-empty",
+    "nonce_hex": "000000000000000000000000",
+    "master_key": "parity-test-master-2026-05-11",
+    "blob_hex": "0000000000000000000000004e52d85b3f19d79ac9a892090bdcbcce1246"
+  },
+  {
+    "name": "single",
+    "mapping": {
+      "{{PERSON_1}}": "Sam Reed"
+    },
+    "session_id": "session-abc",
+    "nonce_hex": "11223344556677889900aabb",
+    "master_key": "parity-test-master-2026-05-11",
+    "blob_hex": "11223344556677889900aabb7ac48b9054804533da22b3c259536fdaf39a6349e26ea5899749b58cc1ae7ef606d5298dc8276de1a5571b8e"
+  },
+  {
+    "name": "multi_sorted",
+    "mapping": {
+      "{{PERSON_1}}": "Sam Reed",
+      "{{ORG_1}}": "Atlas Co",
+      "{{ADDR_1}}": "1 Test St"
+    },
+    "session_id": "session-xyz",
+    "nonce_hex": "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "master_key": "parity-test-master-2026-05-11",
+    "blob_hex": "aaaaaaaaaaaaaaaaaaaaaaaa6872f5bbbbd5ae583839ae7dfb2ad7e7d6aa08ca04213f2c8b8c412e232f2ea44c6ddf3135a31e44b67ebf891758d192ad96820eb9f91bea7d021e7d900f5c74c8466fb76661e98aabd43e0d68e62a809be005cc10b27a8502f3408597998f60"
+  },
+  {
+    "name": "non_ascii",
+    "mapping": {
+      "{{NAME_1}}": "Søren Müller"
+    },
+    "session_id": "session-utf",
+    "nonce_hex": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "master_key": "parity-test-master-2026-05-11",
+    "blob_hex": "bbbbbbbbbbbbbbbbbbbbbbbb9faa2981356c90c8e4a509f847ad0e3ce4c3351fe9de621bfec430f98558cbdccfbaa31ffc42c1631edf3c1dbf5426dc"
+  }
+]

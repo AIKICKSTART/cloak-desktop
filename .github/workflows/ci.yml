@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sidecar:
+    name: Sidecar pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sidecar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "sidecar/uv.lock"
+      - run: uv python install 3.11
+      - run: uv sync --frozen
+      - name: Run pytest
+        env:
+          NVIDIA_API_KEY: "test-key-ci"
+          ENABLE_LLM_DETECTOR: "false"
+          ENABLE_GLINER_DETECTOR: "false"
+        run: uv run pytest --no-cov -q
+
+  desktop:
+    name: Desktop UI + Tauri tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter vyrra-desktop-ui build
+      - run: cargo test
+        working-directory: desktop/src-tauri

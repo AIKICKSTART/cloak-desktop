@@ -1,0 +1,106 @@
+# Env / secrets — never commit
+.env
+.env.local
+.env.*.local
+API KEYS/
+*.pem
+*.key
+pdfservices-api-credentials.json
+PDFServicesSDK-*.zip
+
+# Node
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Rust / Tauri
+target/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/schemas/
+desktop/src-tauri/resources/sidecar/*
+!desktop/src-tauri/resources/sidecar/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.pid
+npm-debug.log*
+pnpm-debug.log*
+
+# Session / runtime artefacts
+.ops/
+sidecar/sessions/
+sidecar/data/burn_protocol.jsonl
+sidecar/var/
+/data/
+frontend/uploads/
+
+# /graphify skill build cache
+graphify-out/
+
+# Bulk-extract source data — operator-downloaded, multi-GB, never committed.
+# Compiled indexes (sidecar/data/*_index.sqlite) are already covered by the
+# licence-sensitive rule below; this covers the upstream ZIPs/XML they're
+# built from (ABR ~934M, GNAF ~1.6G, ASGS ~33M).
+sidecar/data/raw/
+
+# Project-scoped pi agent dir — contains auth.json with API keys
+.pi-agent/
+
+# Global pi config accidentally created inside the repo root
+.pi/
+
+# Legacy scaffolds that predate Cloak — keep on disk, exclude from repo.
+agent-os-v2/
+_demo-pdfs/
+
+# Raw keys folder (separate from .env) — defence in depth.
+KEYS/
+
+# Claude Code local session state.
+.claude/
+
+# `remember` plugin local runtime (logs, cache).
+.remember/
+
+# Design system source zip — duplicated by the unzipped folder.
+Cloak for Acrobat Design System.zip
+
+# Raw font sources (the frontend-served copies live in frontend/public/fonts).
+/fonts/
+
+# Large demo PDF corpus — ships out-of-band, not in git.
+demo-docs/PII DEMO DOC FILES/
+
+# Local runtime artifacts (browser profiles, test output) — not source.
+.tmp/
+output/

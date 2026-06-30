@@ -1,0 +1,31 @@
+{
+  "version": "2026-04-seed",
+  "source": "APCA BSB Directory — partial manual seed for Phase H gap-fill. Full ~14 000-row bundle lands in Phase I DET-08.",
+  "note": "Seed entries are the commonly-documented head-office BSBs for the four major banks plus a handful of second-tier institutions. Do NOT treat as authoritative; always update via APCA's monthly BSB file.",
+  "last_refreshed": "2026-04-21",
+  "refresh_cadence": "monthly — APCA publishes a new file on the last business day of each month",
+  "entries": {
+    "062-000": { "bank": "Commonwealth Bank of Australia", "branch": "Head Office", "city": "Sydney", "state": "NSW" },
+    "062-001": { "bank": "Commonwealth Bank of Australia", "branch": "Sydney CBD", "city": "Sydney", "state": "NSW" },
+    "062-438": { "bank": "Commonwealth Bank of Australia", "branch": "Parramatta", "city": "Parramatta", "state": "NSW" },
+    "062-692": { "bank": "Commonwealth Bank of Australia", "branch": "Melbourne CBD", "city": "Melbourne", "state": "VIC" },
+    "013-006": { "bank": "Australia and New Zealand Banking Group", "branch": "Sydney Head Office", "city": "Sydney", "state": "NSW" },
+    "013-010": { "bank": "Australia and New Zealand Banking Group", "branch": "Melbourne Head Office", "city": "Melbourne", "state": "VIC" },
+    "013-333": { "bank": "Australia and New Zealand Banking Group", "branch": "Brisbane", "city": "Brisbane", "state": "QLD" },
+    "082-001": { "bank": "National Australia Bank", "branch": "Melbourne Head Office", "city": "Melbourne", "state": "VIC" },
+    "082-039": { "bank": "National Australia Bank", "branch": "Sydney", "city": "Sydney", "state": "NSW" },
+    "084-004": { "bank": "National Australia Bank", "branch": "Canberra", "city": "Canberra", "state": "ACT" },
+    "032-000": { "bank": "Westpac Banking Corporation", "branch": "NSW Head Office", "city": "Sydney", "state": "NSW" },
+    "032-001": { "bank": "Westpac Banking Corporation", "branch": "Sydney CBD", "city": "Sydney", "state": "NSW" },
+    "033-088": { "bank": "Westpac Banking Corporation", "branch": "Melbourne", "city": "Melbourne", "state": "VIC" },
+    "034-002": { "bank": "Westpac Banking Corporation", "branch": "Perth", "city": "Perth", "state": "WA" },
+    "182-222": { "bank": "Macquarie Bank", "branch": "Sydney", "city": "Sydney", "state": "NSW" },
+    "633-000": { "bank": "Bendigo and Adelaide Bank", "branch": "Head Office", "city": "Bendigo", "state": "VIC" },
+    "124-001": { "bank": "Bank of Queensland", "branch": "Brisbane Head Office", "city": "Brisbane", "state": "QLD" },
+    "923-100": { "bank": "ING Bank Australia", "branch": "Sydney", "city": "Sydney", "state": "NSW" },
+    "342-000": { "bank": "HSBC Bank Australia", "branch": "Sydney", "city": "Sydney", "state": "NSW" },
+    "112-879": { "bank": "St George Bank", "branch": "Sydney Head Office", "city": "Sydney", "state": "NSW" },
+    "734-000": { "bank": "UBS Australia", "branch": "Sydney", "city": "Sydney", "state": "NSW" },
+    "243-000": { "bank": "Citibank Australia", "branch": "Sydney", "city": "Sydney", "state": "NSW" }
+  }
+}

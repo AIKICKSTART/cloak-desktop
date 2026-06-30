@@ -1,0 +1,64 @@
+[
+  {
+    "name": "simple_synthetic_replace",
+    "placeholder_map": {},
+    "synthetic_map": {
+      "James Nguyen": "John Smith"
+    },
+    "chunks": [
+      "Hello James Nguyen!"
+    ],
+    "expected": "Hello John Smith!"
+  },
+  {
+    "name": "chunk_boundary_split",
+    "placeholder_map": {},
+    "synthetic_map": {
+      "James Nguyen": "John Smith"
+    },
+    "chunks": [
+      "Hello James",
+      " Nguyen!"
+    ],
+    "expected_per_chunk": [
+      "",
+      "Hello "
+    ],
+    "expected_flush": "John Smith!",
+    "expected": "Hello John Smith!"
+  },
+  {
+    "name": "placeholder_replace",
+    "placeholder_map": {
+      "{{PERSON_1}}": "John Smith"
+    },
+    "synthetic_map": {},
+    "chunks": [
+      "Hi {{PERSON_1}}, your file..."
+    ],
+    "expected": "Hi John Smith, your file..."
+  },
+  {
+    "name": "unicode_dash_fold",
+    "placeholder_map": {},
+    "synthetic_map": {
+      "UPI-TYR-59105": "XYZ-001-12345"
+    },
+    "chunks": [
+      "Code: UPI‑TYR‑59105 done."
+    ],
+    "expected": "Code: XYZ-001-12345 done."
+  },
+  {
+    "name": "longest_first_wins",
+    "placeholder_map": {},
+    "synthetic_map": {
+      "James": "JFAKE",
+      "James Nguyen": "John Smith"
+    },
+    "chunks": [
+      "Hello James Nguyen!"
+    ],
+    "expected": "Hello John Smith!"
+  }
+]

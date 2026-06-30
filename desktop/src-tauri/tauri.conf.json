@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AI Kick Start",
+  "version": "0.1.0",
+  "identifier": "ai.verridian.cloak",
+  "build": {
+    "beforeDevCommand": "pnpm --filter vyrra-desktop-ui dev",
+    "beforeBuildCommand": "pnpm --filter vyrra-desktop-ui build",
+    "frontendDist": "../../desktop-ui/dist",
+    "devUrl": "http://127.0.0.1:5174"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "AI Kick Start",
+        "width": 1100,
+        "height": 760,
+        "minWidth": 860,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:* https://*.verridian.ai https://*.vercel.app"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/sidecar": "sidecar"
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "displayLanguageSelector": false
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://releases.verridian.ai/updater/stable.json"
+      ],
+      "pubkey": "REPLACE_WITH_TAURI_PUBKEY_GENERATED_BY_ops_generate_updater_key.sh",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

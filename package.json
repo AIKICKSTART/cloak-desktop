@@ -1,0 +1,18 @@
+{
+  "name": "cloak-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:desktop-ui": "pnpm --filter vyrra-desktop-ui dev",
+    "build:desktop-ui": "pnpm --filter vyrra-desktop-ui build",
+    "desktop:dev": "cd desktop/src-tauri && pnpm exec tauri dev",
+    "desktop:package-sidecar": "powershell -ExecutionPolicy Bypass -File scripts/build-sidecar-desktop.ps1",
+    "desktop:build": "pnpm desktop:package-sidecar && cd desktop/src-tauri && pnpm exec tauri build",
+    "desktop:test": "cd desktop/src-tauri && cargo test",
+    "test": "cd sidecar && uv run pytest"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

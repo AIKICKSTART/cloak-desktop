@@ -1,0 +1,10 @@
+{"text": "Please contact John Smith at john.smith@example.com regarding the claim.", "entities": [{"value": "John Smith", "label": "NAME"}, {"value": "john.smith@example.com", "label": "EMAIL"}]}
+{"text": "Sarah Chen submitted the onboarding form; reach her at sarah.chen@acme.io.", "entities": [{"value": "Sarah Chen", "label": "NAME"}, {"value": "sarah.chen@acme.io", "label": "EMAIL"}]}
+{"text": "Email the quarterly report to maria.garcia@globex.org before Friday.", "entities": [{"value": "maria.garcia@globex.org", "label": "EMAIL"}]}
+{"text": "The candidate David Lee can be reached on +1-202-555-0173 after noon.", "entities": [{"value": "David Lee", "label": "NAME"}, {"value": "+1-202-555-0173", "label": "PHONENUMBER"}]}
+{"text": "Our registered office is at 14 Smith Street, Sydney NSW 2000.", "entities": [{"value": "14 Smith Street, Sydney NSW 2000", "label": "STREET"}]}
+{"text": "Send the invoice to accounts@northwind.com and copy Robert Brown.", "entities": [{"value": "accounts@northwind.com", "label": "EMAIL"}, {"value": "Robert Brown", "label": "NAME"}]}
+{"text": "Jennifer White approved the request from jennifer.white@example.net today.", "entities": [{"value": "Jennifer White", "label": "NAME"}, {"value": "jennifer.white@example.net", "label": "EMAIL"}]}
+{"text": "Contact Michael Johnson at michael.johnson@example.com for the audit.", "entities": [{"value": "Michael Johnson", "label": "NAME"}, {"value": "michael.johnson@example.com", "label": "EMAIL"}]}
+{"text": "The report author Emily Davis can be emailed at emily.davis@example.org.", "entities": [{"value": "Emily Davis", "label": "NAME"}, {"value": "emily.davis@example.org", "label": "EMAIL"}]}
+{"text": "For support reach out to helpdesk@vyrra.ai during business hours.", "entities": [{"value": "helpdesk@vyrra.ai", "label": "EMAIL"}]}

@@ -1,0 +1,15 @@
+{
+  "_comment": "AU business-suffix frequency approximated from the ASIC public statistical summary. Only the distribution is stored — no company identifiers.",
+  "weights": {
+    "Pty Ltd": 62,
+    "Pty Limited": 11,
+    "Ltd": 9,
+    "Holdings Pty Ltd": 4,
+    "Group Pty Ltd": 3,
+    "Services Pty Ltd": 3,
+    "Australia Pty Ltd": 2,
+    "(Australia) Pty Ltd": 2,
+    "Consulting Pty Ltd": 2,
+    "International Pty Ltd": 2
+  }
+}

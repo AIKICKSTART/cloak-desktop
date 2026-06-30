@@ -1,0 +1,146 @@
+[
+  {
+    "start": 5,
+    "end": 16,
+    "entity_type": "tax_id",
+    "score": 0.95,
+    "text": "123 456 782",
+    "source": "regex:AU_TFN"
+  },
+  {
+    "start": 44,
+    "end": 55,
+    "entity_type": "business_id",
+    "score": 0.9,
+    "text": "004 085 616",
+    "source": "regex:AU_ACN"
+  },
+  {
+    "start": 78,
+    "end": 90,
+    "entity_type": "health_id",
+    "score": 0.333,
+    "text": "2950 12345 1",
+    "source": "regex:AU_MEDICARE"
+  },
+  {
+    "start": 106,
+    "end": 112,
+    "entity_type": "identifier",
+    "score": 0.85,
+    "text": "1234AB",
+    "source": "regex:AU_DRIVERS_LICENSE"
+  },
+  {
+    "start": 132,
+    "end": 140,
+    "entity_type": "identifier",
+    "score": 0.85,
+    "text": "12345678",
+    "source": "regex:AU_DRIVERS_LICENSE"
+  },
+  {
+    "start": 158,
+    "end": 165,
+    "entity_type": "identifier",
+    "score": 0.85,
+    "text": "AB12345",
+    "source": "regex:AU_DRIVERS_LICENSE"
+  },
+  {
+    "start": 176,
+    "end": 184,
+    "entity_type": "identifier",
+    "score": 0.9,
+    "text": "N1234567",
+    "source": "regex:AU_PASSPORT"
+  },
+  {
+    "start": 194,
+    "end": 203,
+    "entity_type": "identifier",
+    "score": 0.9,
+    "text": "PA1234567",
+    "source": "regex:AU_PASSPORT"
+  },
+  {
+    "start": 209,
+    "end": 221,
+    "entity_type": "phone",
+    "score": 0.9,
+    "text": "0412 345 678",
+    "source": "regex:AU_MOBILE"
+  },
+  {
+    "start": 233,
+    "end": 248,
+    "entity_type": "phone",
+    "score": 0.9,
+    "text": "+61 412 345 678",
+    "source": "regex:AU_MOBILE"
+  },
+  {
+    "start": 256,
+    "end": 270,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "(02) 9876 5432",
+    "source": "regex:AU_PHONE"
+  },
+  {
+    "start": 280,
+    "end": 292,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "02 9876 5432",
+    "source": "regex:AU_PHONE"
+  },
+  {
+    "start": 307,
+    "end": 322,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "+61 2 9876 5432",
+    "source": "regex:AU_PHONE"
+  },
+  {
+    "start": 331,
+    "end": 343,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "1300 555 666",
+    "source": "regex:AU_FREECALL"
+  },
+  {
+    "start": 349,
+    "end": 361,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "1800 123 456",
+    "source": "regex:AU_FREECALL"
+  },
+  {
+    "start": 368,
+    "end": 376,
+    "entity_type": "phone",
+    "score": 0.85,
+    "text": "13 12 32",
+    "source": "regex:AU_FREECALL"
+  },
+  {
+    "start": 415,
+    "end": 426,
+    "entity_type": "tax_id",
+    "score": 0.3515,
+    "text": "999 999 999",
+    "source": "regex:AU_TFN"
+  },
+  {
+    "start": 432,
+    "end": 446,
+    "entity_type": "business_id",
+    "score": 0.333,
+    "text": "11 222 333 444",
+    "source": "regex:AU_ABN"
+  }
+]

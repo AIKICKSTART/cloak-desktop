@@ -1,0 +1,28 @@
+{
+  "name": "asgs",
+  "full_name": "Australian Statistical Geography Standard (ABS)",
+  "source_url": "https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution_required": "Source: Australian Bureau of Statistics (ABS) — ASGS Edition 3 — CC BY 4.0.",
+  "cadence": "five-yearly-with-interim-updates",
+  "version_observed": "ASGS_Edition_3_Jul2021",
+  "version_observed_notes": "Derived from the SAL_CODE_2021 / POA_CODE_2021 column naming inside CG_SAL_2021_POA_2021.xlsx.",
+  "sha256_of_source_zip": "f87c6d0f872cb78495e814ccccc4a5a9d1f300f763cdb8cc1f6a21947e4457dc",
+  "raw_size_bytes_approx": 34381397,
+  "compiled_index_size_bytes_target": 1000000,
+  "compiled_index_size_bytes_observed": 847872,
+  "compiled_index_size_notes": "Observed: 15,444 suburb_postcode triples (street_names stays empty under ASGS fallback) = 0.8 MB.",
+  "compiled_index_path_env_var": "ASGS_INDEX_PATH",
+  "build_script": "sidecar/scripts/build_asgs_index.py",
+  "build_script_notes": "Reads CG_SAL_2021_POA_2021.xlsx from inside the correspondence ZIP and emits the same (street_names, suburb_postcode) schema GnafAddressGenerator consumes, so ASGS_INDEX_PATH can be swapped in as a drop-in fallback when G-NAF is absent. street_names stays empty under the fallback.",
+  "consumers": [
+    "sidecar/app/services/entity_generators/gnaf_address.py"
+  ],
+  "consumers_notes": "GnafAddressGenerator consumes whichever of GNAF_INDEX_PATH or ASGS_INDEX_PATH is provided — the schema is identical by construction.",
+  "policy_dependencies": [
+    "PC-1 locality-triple consistency (fallback when G-NAF not present)"
+  ],
+  "last_verified_utc": "2026-04-24T00:00:00Z",
+  "notes": "ASGS is authoritative for Australian administrative boundaries. Used as the cross-check that the suburb/state/postcode triple emitted by the address generator is internally consistent (no 'Sydney VIC 3000')."
+}

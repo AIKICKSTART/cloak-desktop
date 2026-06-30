@@ -1,0 +1,279 @@
+name: Desktop Release
+
+on:
+  push:
+    tags:
+      - "desktop-v*"
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            bundles: nsis,msi
+          - platform: macos-latest
+            bundles: dmg
+          - platform: ubuntu-22.04
+            bundles: appimage,deb,rpm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux Tauri dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "sidecar/uv.lock"
+
+      - name: Install Python 3.11
+        run: uv python install 3.11
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Package Python sidecar
+        shell: pwsh
+        run: ./scripts/build-sidecar-desktop.ps1
+
+      # R8 — auto-publish stable, mark `-rc*` as prerelease, default
+      # workflow_dispatch (no tag) to prerelease so accidental manual
+      # runs never auto-promote to stable. Channel output drives the
+      # follow-up R9 manifest builder (`stable.json` vs `beta.json`).
+      - name: Determine release flags
+        id: release_flags
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-}"
+          EVENT="${{ github.event_name }}"
+          if [[ "$EVENT" == "workflow_dispatch" || -z "$TAG" || "$TAG" == *-rc* ]]; then
+            DRAFT=false
+            PRERELEASE=true
+            CHANNEL=beta
+          else
+            DRAFT=false
+            PRERELEASE=false
+            CHANNEL=stable
+          fi
+          {
+            echo "draft=$DRAFT"
+            echo "prerelease=$PRERELEASE"
+            echo "channel=$CHANNEL"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release flags: draft=$DRAFT prerelease=$PRERELEASE channel=$CHANNEL tag=$TAG event=$EVENT"
+
+      - name: Build desktop app
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: desktop/src-tauri
+          tauriScript: pnpm exec tauri
+          args: --bundles ${{ matrix.bundles }}
+          tagName: desktop-v__VERSION__
+          releaseName: Cloak Desktop v__VERSION__
+          releaseBody: Cloak Desktop release. See CHANGELOG.md for highlights and the docs/desktop-release.md runbook for verification steps.
+          # R8: tag-suffix-driven flags — see "Determine release flags".
+          releaseDraft: ${{ steps.release_flags.outputs.draft }}
+          prerelease: ${{ steps.release_flags.outputs.prerelease }}
+          # R3: tauri-plugin-updater is wired (ADR-0006). Upload the
+          # per-platform `*.sig` files so ops/build-updater-manifest.sh
+          # (R9) can assemble the channel manifest from this run's
+          # signed artifacts. We do NOT upload the auto-generated
+          # `latest.json` — channel-aware manifests are
+          # ops/build-updater-manifest.sh's responsibility.
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: true
+
+      - name: Generate bundle checksums
+        shell: pwsh
+        run: |
+          $bundleRoot = "desktop/src-tauri/target/release/bundle"
+          $checksumFile = "cloak-desktop-${{ matrix.platform }}-SHA256SUMS.txt"
+          if (Test-Path $checksumFile) { Remove-Item $checksumFile -Force }
+          Get-ChildItem $bundleRoot -Recurse -File |
+            Where-Object { $_.Extension -in ".exe", ".msi", ".dmg", ".AppImage", ".deb", ".rpm" } |
+            ForEach-Object {
+              $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName
+              "$($hash.Hash.ToLowerInvariant())  $($_.FullName.Replace((Resolve-Path '.').Path + [IO.Path]::DirectorySeparatorChar, ''))" |
+                Add-Content -Path $checksumFile
+            }
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloak-desktop-${{ matrix.platform }}
+          path: |
+            desktop/src-tauri/target/release/bundle/**/*.exe
+            desktop/src-tauri/target/release/bundle/**/*.msi
+            desktop/src-tauri/target/release/bundle/**/*.dmg
+            desktop/src-tauri/target/release/bundle/**/*.AppImage
+            desktop/src-tauri/target/release/bundle/**/*.deb
+            desktop/src-tauri/target/release/bundle/**/*.rpm
+            cloak-desktop-${{ matrix.platform }}-SHA256SUMS.txt
+
+  # R9 — post-publish: wire installer URLs into the Vercel-hosted LP
+  # and assemble the channel updater manifest from the per-platform
+  # signatures uploaded by `tauri-action`. Runs once after the build
+  # matrix completes successfully.
+  publish:
+    name: Wire LP env vars + updater manifest
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine release flags
+        id: release_flags
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-}"
+          if [[ "$TAG" == *-rc* ]]; then
+            CHANNEL=beta
+            VERSION="${TAG#desktop-v}"
+          else
+            CHANNEL=stable
+            VERSION="${TAG#desktop-v}"
+          fi
+          {
+            echo "tag=$TAG"
+            echo "channel=$CHANNEL"
+            echo "version=$VERSION"
+            echo "release_notes_url=https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+          } >> "$GITHUB_OUTPUT"
+          echo "publish: tag=$TAG channel=$CHANNEL version=$VERSION"
+
+      - name: Install jq and gh
+        run: |
+          if ! command -v jq >/dev/null; then sudo apt-get update && sudo apt-get install -y jq; fi
+          if ! command -v gh >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y gh || (curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg \
+              && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+              && sudo apt-get update && sudo apt-get install -y gh)
+          fi
+
+      - name: Wire installer URLs into Vercel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+        run: |
+          chmod +x ops/wire-installer-urls.sh
+          ops/wire-installer-urls.sh \
+            --tag "${{ steps.release_flags.outputs.tag }}" \
+            --vercel-project-id "${{ secrets.VERCEL_PROJECT_ID_LP }}" \
+            --version "${{ steps.release_flags.outputs.version }}" \
+            --release-notes-url "${{ steps.release_flags.outputs.release_notes_url }}"
+
+      # Manifest assembly from the .sig files tauri-action uploaded
+      # to the GitHub Release. Output JSON is staged in this job's
+      # workspace; uploading it to the public hosting bucket
+      # (releases.verridian.ai/updater/) is a separate ops step that
+      # runs once the bucket is provisioned.
+      - name: Build channel updater manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x ops/build-updater-manifest.sh
+          mkdir -p out/updater
+          TAG="${{ steps.release_flags.outputs.tag }}"
+          CHANNEL="${{ steps.release_flags.outputs.channel }}"
+          VERSION="${{ steps.release_flags.outputs.version }}"
+          PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          NOTES="See https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+
+          fetch_sig() {
+            local pattern="$1"
+            local out_path="$2"
+            local url
+            url=$(gh release view "$TAG" --json assets \
+                  | jq -r --arg p "$pattern" '.assets[] | select(.name | test($p)) | .browser_download_url' \
+                  | head -1)
+            if [[ -z "$url" ]]; then
+              echo "warn: no signature asset matched $pattern" >&2
+              return 1
+            fi
+            curl --fail --silent --location --output "$out_path" "$url"
+            echo "$url"
+          }
+          fetch_url() {
+            local pattern="$1"
+            gh release view "$TAG" --json assets \
+              | jq -r --arg p "$pattern" '.assets[] | select(.name | test($p)) | .browser_download_url' \
+              | head -1
+          }
+
+          ARGS=(
+            --version "$VERSION"
+            --notes "$NOTES"
+            --pub-date "$PUB_DATE"
+            --output "out/updater/${CHANNEL}.json"
+          )
+
+          # Per-platform sig + url. Skip platforms whose sig is not
+          # present (build-updater-manifest.sh treats empty url/sig
+          # pairs as "platform not present in this release").
+          if SIG_URL=$(fetch_sig '\.app\.tar\.gz\.sig$' out/darwin.sig 2>/dev/null); then
+            ARGS+=(--darwin-aarch64-url "$(fetch_url '_aarch64\.app\.tar\.gz$')" --darwin-aarch64-sig out/darwin.sig)
+            ARGS+=(--darwin-x86_64-url "$(fetch_url '_x64\.app\.tar\.gz$')" --darwin-x86_64-sig out/darwin.sig)
+          fi
+          if fetch_sig '_x64-setup\.exe\.sig$|_x64-setup\.nsis\.zip\.sig$' out/win.sig >/dev/null 2>&1; then
+            ARGS+=(--windows-x86_64-url "$(fetch_url '_x64-setup\.nsis\.zip$|_x64-setup\.exe$')" --windows-x86_64-sig out/win.sig)
+          fi
+          if fetch_sig '\.AppImage\.sig$' out/linux.sig >/dev/null 2>&1; then
+            ARGS+=(--linux-x86_64-url "$(fetch_url '\.AppImage$')" --linux-x86_64-sig out/linux.sig)
+          fi
+
+          ops/build-updater-manifest.sh "${ARGS[@]}"
+          echo "manifest:"
+          cat "out/updater/${CHANNEL}.json"
+
+      - name: Upload manifest as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: updater-manifest-${{ steps.release_flags.outputs.channel }}
+          path: out/updater/*.json

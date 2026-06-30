@@ -1,0 +1,41 @@
+[package]
+name = "cloak-desktop"
+version = "0.1.0"
+description = "Cloak Tauri desktop shell"
+authors = ["Verridian AI"]
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "cloak_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+aes-gcm = "0.10"
+async-stream = "0.3"
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.3"
+hkdf = "0.12"
+hmac = "0.12"
+jsonwebtoken = "9"
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+once_cell = "1"
+portable-pty = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "stream", "blocking"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+thiserror = "1"
+zeroize = { version = "1", features = ["zeroize_derive"] }
+
+[dev-dependencies]
+httpmock = "0.7"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

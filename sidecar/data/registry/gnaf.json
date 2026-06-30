@@ -1,0 +1,28 @@
+{
+  "name": "gnaf",
+  "full_name": "Geoscape Open Geocoded National Address File",
+  "source_url": "https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf",
+  "direct_download_url_observed": null,
+  "direct_download_url_notes": "Geoscape rotates the download resource UUID per release; operator resolves it from the data.gov.au landing page per Phase 8.5 runbook. File observed this release: g-naf_feb26_allstates_gda94_psv_1022.zip.",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution_required": "Geoscape Australia, G-NAF © PSMA Australia Limited trading as Geoscape Australia, licensed by the Commonwealth of Australia under Creative Commons Attribution 4.0 International licence (CC BY 4.0)",
+  "cadence": "quarterly",
+  "version_observed": "G-NAF_FEB2026",
+  "version_observed_notes": "Set from the Geoscape release segment discovered inside the ZIP (G-NAF FEBRUARY 2026/Standard/...).",
+  "sha256_of_source_zip": "52786da19fb2e0a9c2b13446763434fec7db107de27bc81a40b5984eaf78c426",
+  "raw_size_bytes_approx": 1700877251,
+  "compiled_index_size_bytes_target": 500000000,
+  "compiled_index_size_bytes_observed": 10066944,
+  "compiled_index_size_notes": "Observed: 171,064 street_names + 15,448 suburb_postcode triples = 9.6 MB. The 500 MB target was set before we knew the rejection-only + ADDRESS_DETAIL-joined shape could compact this far; it stays as an upper bound.",
+  "compiled_index_path_env_var": "GNAF_INDEX_PATH",
+  "build_script": "sidecar/scripts/build_gnaf_index.py",
+  "consumers": [
+    "sidecar/app/services/entity_generators/gnaf_address.py"
+  ],
+  "policy_dependencies": [
+    "PC-1 street rejection index (see G-adr-0007 § 2)"
+  ],
+  "last_verified_utc": "2026-04-24T00:00:00Z",
+  "notes": "street_names rows are used ONLY as a rejection index under PC-1 (synthetic stem drawn from org_stems.json must not match a real street name). suburb_postcode rows are used as locality joins; revealing a suburb/state/postcode triple reveals no individual."
+}
